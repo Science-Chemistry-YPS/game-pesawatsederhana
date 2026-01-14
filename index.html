@@ -1,0 +1,1550 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gamifikasi Pesawat Sederhana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .tab-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .tab-btn:hover {
+      transform: translateY(-2px);
+    }
+    
+    .tab-btn.active {
+      transform: translateY(0);
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.2);
+    }
+    
+    .game-card {
+      transition: all 0.3s ease;
+    }
+    
+    .game-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+    
+    .option-btn {
+      transition: all 0.2s ease;
+    }
+    
+    .option-btn:hover:not(:disabled) {
+      transform: scale(1.02);
+    }
+    
+    .correct-answer {
+      animation: correctPulse 0.5s ease;
+    }
+    
+    .wrong-answer {
+      animation: wrongShake 0.5s ease;
+    }
+    
+    @keyframes correctPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes wrongShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    .progress-bar {
+      transition: width 0.5s ease;
+    }
+    
+    .star {
+      animation: starBounce 0.5s ease;
+    }
+    
+    @keyframes starBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+    
+    .drag-item {
+      cursor: grab;
+      user-select: none;
+    }
+    
+    .drag-item:active {
+      cursor: grabbing;
+    }
+    
+    .drop-zone {
+      transition: all 0.3s ease;
+    }
+    
+    .drop-zone.drag-over {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app-container" class="h-full overflow-auto" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);"><!-- Header -->
+   <header class="text-center py-6 px-4">
+    <h1 id="main-title" class="text-3xl md:text-4xl font-extrabold text-white drop-shadow-lg">🔧 Petualangan Pesawat Sederhana</h1>
+    <p id="welcome-text" class="text-white/90 mt-2 text-lg">Belajar sambil bermain, yuk!</p><!-- Score Display -->
+    <div class="flex justify-center gap-4 mt-4">
+     <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 flex items-center gap-2"><span class="text-2xl">⭐</span> <span id="total-score" class="text-white font-bold text-xl">0</span>
+     </div>
+     <div class="bg-white/20 backdrop-blur-sm rounded-full px-6 py-2 flex items-center gap-2"><span class="text-2xl">🏆</span> <span id="total-badges" class="text-white font-bold text-xl">0</span>
+     </div>
+    </div>
+   </header><!-- Tab Navigation -->
+   <nav class="flex justify-center px-4 mb-6">
+    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-2 flex flex-wrap justify-center gap-2"><button onclick="switchTab('tuas')" class="tab-btn active px-4 py-3 rounded-xl font-bold text-white bg-orange-500 shadow-lg" data-tab="tuas"> <span class="text-xl">⚖️</span> <span class="hidden sm:inline ml-1">Tuas</span> </button> <button onclick="switchTab('bidang')" class="tab-btn px-4 py-3 rounded-xl font-bold text-white/70 hover:text-white hover:bg-white/20" data-tab="bidang"> <span class="text-xl">📐</span> <span class="hidden sm:inline ml-1">Bidang Miring</span> </button> <button onclick="switchTab('katrol')" class="tab-btn px-4 py-3 rounded-xl font-bold text-white/70 hover:text-white hover:bg-white/20" data-tab="katrol"> <span class="text-xl">🔄</span> <span class="hidden sm:inline ml-1">Katrol</span> </button> <button onclick="switchTab('roda')" class="tab-btn px-4 py-3 rounded-xl font-bold text-white/70 hover:text-white hover:bg-white/20" data-tab="roda"> <span class="text-xl">⚙️</span> <span class="hidden sm:inline ml-1">Roda Berporos</span> </button>
+    </div>
+   </nav><!-- Main Content Area -->
+   <main class="px-4 pb-8">
+    <div class="max-w-6xl mx-auto"><!-- Tab Content: TUAS -->
+     <div id="tab-tuas" class="tab-content">
+      <div class="text-center mb-6">
+       <h2 class="text-2xl font-bold text-white mb-2">⚖️ Tuas (Pengungkit)</h2>
+       <p class="text-white/80">Pilih permainan untuk belajar tentang tuas!</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+       <div onclick="startGame('tuas', 'quiz')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🧠
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Kuis Cerdas</h3>
+        <p class="text-gray-500 text-sm mt-1">Jawab pertanyaan pilihan ganda</p>
+        <div class="mt-3 bg-orange-100 text-orange-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('tuas', 'match')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🔗
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Cocokkan Pasangan</h3>
+        <p class="text-gray-500 text-sm mt-1">Hubungkan alat dengan jenisnya</p>
+        <div class="mt-3 bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +15 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('tuas', 'truefalse')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         ✅❌
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Benar atau Salah</h3>
+        <p class="text-gray-500 text-sm mt-1">Tentukan pernyataan yang benar</p>
+        <div class="mt-3 bg-green-100 text-green-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('tuas', 'fillblank')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         ✏️
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Isi Bagian Kosong</h3>
+        <p class="text-gray-500 text-sm mt-1">Lengkapi kalimat dengan benar</p>
+        <div class="mt-3 bg-purple-100 text-purple-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +12 ⭐
+        </div>
+       </div>
+      </div>
+     </div><!-- Tab Content: BIDANG MIRING -->
+     <div id="tab-bidang" class="tab-content hidden">
+      <div class="text-center mb-6">
+       <h2 class="text-2xl font-bold text-white mb-2">📐 Bidang Miring</h2>
+       <p class="text-white/80">Pilih permainan untuk belajar tentang bidang miring!</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+       <div onclick="startGame('bidang', 'quiz')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🧠
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Kuis Cerdas</h3>
+        <p class="text-gray-500 text-sm mt-1">Jawab pertanyaan pilihan ganda</p>
+        <div class="mt-3 bg-orange-100 text-orange-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('bidang', 'sort')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         📊
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Urutkan!</h3>
+        <p class="text-gray-500 text-sm mt-1">Susun urutan yang benar</p>
+        <div class="mt-3 bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +15 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('bidang', 'truefalse')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         ✅❌
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Benar atau Salah</h3>
+        <p class="text-gray-500 text-sm mt-1">Tentukan pernyataan yang benar</p>
+        <div class="mt-3 bg-green-100 text-green-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('bidang', 'calculate')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🔢
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Hitung Keuntungan</h3>
+        <p class="text-gray-500 text-sm mt-1">Hitung keuntungan mekanis</p>
+        <div class="mt-3 bg-purple-100 text-purple-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +20 ⭐
+        </div>
+       </div>
+      </div>
+     </div><!-- Tab Content: KATROL -->
+     <div id="tab-katrol" class="tab-content hidden">
+      <div class="text-center mb-6">
+       <h2 class="text-2xl font-bold text-white mb-2">🔄 Katrol</h2>
+       <p class="text-white/80">Pilih permainan untuk belajar tentang katrol!</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+       <div onclick="startGame('katrol', 'quiz')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🧠
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Kuis Cerdas</h3>
+        <p class="text-gray-500 text-sm mt-1">Jawab pertanyaan pilihan ganda</p>
+        <div class="mt-3 bg-orange-100 text-orange-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('katrol', 'identify')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🔍
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Identifikasi Katrol</h3>
+        <p class="text-gray-500 text-sm mt-1">Kenali jenis-jenis katrol</p>
+        <div class="mt-3 bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +15 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('katrol', 'truefalse')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         ✅❌
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Benar atau Salah</h3>
+        <p class="text-gray-500 text-sm mt-1">Tentukan pernyataan yang benar</p>
+        <div class="mt-3 bg-green-100 text-green-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('katrol', 'scenario')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🎯
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Pilih Katrol Tepat</h3>
+        <p class="text-gray-500 text-sm mt-1">Pilih katrol untuk situasi tertentu</p>
+        <div class="mt-3 bg-purple-100 text-purple-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +12 ⭐
+        </div>
+       </div>
+      </div>
+     </div><!-- Tab Content: RODA BERPOROS -->
+     <div id="tab-roda" class="tab-content hidden">
+      <div class="text-center mb-6">
+       <h2 class="text-2xl font-bold text-white mb-2">⚙️ Roda Berporos</h2>
+       <p class="text-white/80">Pilih permainan untuk belajar tentang roda berporos!</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+       <div onclick="startGame('roda', 'quiz')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🧠
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Kuis Cerdas</h3>
+        <p class="text-gray-500 text-sm mt-1">Jawab pertanyaan pilihan ganda</p>
+        <div class="mt-3 bg-orange-100 text-orange-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('roda', 'examples')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         🎡
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Temukan Contoh</h3>
+        <p class="text-gray-500 text-sm mt-1">Identifikasi benda roda berporos</p>
+        <div class="mt-3 bg-blue-100 text-blue-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +15 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('roda', 'truefalse')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         ✅❌
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Benar atau Salah</h3>
+        <p class="text-gray-500 text-sm mt-1">Tentukan pernyataan yang benar</p>
+        <div class="mt-3 bg-green-100 text-green-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +10 ⭐
+        </div>
+       </div>
+       <div onclick="startGame('roda', 'compare')" class="game-card bg-white rounded-2xl p-6 cursor-pointer shadow-xl">
+        <div class="text-4xl mb-3">
+         ⚖️
+        </div>
+        <h3 class="font-bold text-gray-800 text-lg">Bandingkan!</h3>
+        <p class="text-gray-500 text-sm mt-1">Bandingkan keuntungan mekanis</p>
+        <div class="mt-3 bg-purple-100 text-purple-600 text-xs font-bold px-3 py-1 rounded-full inline-block">
+         +12 ⭐
+        </div>
+       </div>
+      </div>
+     </div><!-- Game Modal -->
+     <div id="game-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+      <div class="bg-white rounded-3xl w-full max-w-2xl max-h-[90%] overflow-auto shadow-2xl">
+       <div id="game-content" class="p-6"><!-- Game content will be injected here -->
+       </div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      main_title: '🔧 Petualangan Pesawat Sederhana',
+      welcome_text: 'Belajar sambil bermain, yuk!',
+      primary_color: '#667eea',
+      secondary_color: '#764ba2',
+      accent_color: '#f97316',
+      text_color: '#1f2937',
+      surface_color: '#ffffff',
+      font_family: 'Nunito',
+      font_size: 16
+    };
+
+    let config = { ...defaultConfig };
+    let totalScore = 0;
+    let totalBadges = 0;
+    let currentGame = null;
+    let currentQuestion = 0;
+    let gameScore = 0;
+
+    // Question Banks
+    const questionBanks = {
+      tuas: {
+        quiz: [
+          {
+            question: "Apa yang dimaksud dengan titik tumpu pada tuas?",
+            options: ["Titik tempat beban diletakkan", "Titik tempat tuas bertumpu", "Titik tempat gaya diberikan", "Titik tengah tuas"],
+            correct: 1,
+            explanation: "Titik tumpu adalah titik tempat tuas bertumpu atau berputar. Pada tuas, ada 3 komponen: Titik Tumpu (fulkrum), Beban, dan Kuasa (gaya)."
+          },
+          {
+            question: "Gunting termasuk tuas golongan berapa?",
+            options: ["Golongan I", "Golongan II", "Golongan III", "Bukan tuas"],
+            correct: 0,
+            explanation: "Gunting termasuk tuas golongan I karena titik tumpu berada di antara beban dan kuasa. Urutan: Kuasa → Titik Tumpu → Beban"
+          },
+          {
+            question: "Pada tuas golongan II, posisi beban berada di...",
+            options: ["Antara titik tumpu dan kuasa", "Di ujung tuas", "Di tengah tuas", "Di luar tuas"],
+            correct: 0,
+            explanation: "Pada tuas golongan II, beban berada di antara titik tumpu dan kuasa. Urutan: Titik Tumpu → Beban → Kuasa. Contoh: gerobak dorong, pemotong kertas."
+          },
+          {
+            question: "Jika lengan kuasa 80 cm dan lengan beban 20 cm, berapakah keuntungan mekanisnya?",
+            options: ["2", "4", "60", "100"],
+            correct: 1,
+            explanation: "📐 Perhitungan:\nKM = Lk ÷ Lb\nKM = 80 cm ÷ 20 cm\nKM = 4\n\nArtinya gaya yang diperlukan hanya 1/4 dari berat beban."
+          },
+          {
+            question: "Untuk mengangkat beban 200 N dengan tuas yang memiliki KM = 5, berapa gaya yang diperlukan?",
+            options: ["40 N", "195 N", "205 N", "1000 N"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = W ÷ F\n5 = 200 N ÷ F\nF = 200 N ÷ 5\nF = 40 N\n\nDengan tuas, kita hanya perlu gaya 40 N untuk mengangkat beban 200 N!"
+          }
+        ],
+        match: [
+          { item: "Jungkat-jungkit", pair: "Tuas Golongan I" },
+          { item: "Gerobak dorong", pair: "Tuas Golongan II" },
+          { item: "Pinset", pair: "Tuas Golongan III" },
+          { item: "Gunting", pair: "Tuas Golongan I" },
+          { item: "Stapler", pair: "Tuas Golongan III" },
+          { item: "Pembuka botol", pair: "Tuas Golongan II" }
+        ],
+        truefalse: [
+          { statement: "Pada tuas golongan I, titik tumpu berada di antara beban dan kuasa.", answer: true, explanation: "Benar! Contohnya jungkat-jungkit dan gunting." },
+          { statement: "Semakin panjang lengan kuasa, semakin besar gaya yang diperlukan.", answer: false, explanation: "Salah! Semakin panjang lengan kuasa, semakin KECIL gaya yang diperlukan." },
+          { statement: "Tang termasuk tuas golongan I.", answer: true, explanation: "Benar! Tang memiliki titik tumpu di antara beban dan kuasa." },
+          { statement: "Sekop termasuk tuas golongan III.", answer: true, explanation: "Benar! Pada sekop, kuasa berada di antara titik tumpu dan beban." },
+          { statement: "Keuntungan mekanis tuas selalu lebih dari 1.", answer: false, explanation: "Salah! Tuas golongan III memiliki KM kurang dari 1." }
+        ],
+        fillblank: [
+          { sentence: "Tuas yang titik tumpunya berada di antara beban dan kuasa disebut tuas golongan ___.", answer: ["I", "1", "satu"], hint: "Angka romawi pertama" },
+          { sentence: "Jika lengan kuasa 60 cm dan lengan beban 20 cm, maka keuntungan mekanisnya adalah ___.", answer: ["3", "tiga"], hint: "60 dibagi 20" },
+          { sentence: "Contoh tuas golongan II dalam kehidupan sehari-hari adalah ___.", answer: ["gerobak", "gerobak dorong", "pemotong kertas", "pembuka botol"], hint: "Alat untuk mengangkut barang dengan didorong" },
+          { sentence: "___ adalah titik tempat tuas bertumpu.", answer: ["titik tumpu", "tumpu", "fulkrum"], hint: "Titik T..." }
+        ]
+      },
+      bidang: {
+        quiz: [
+          {
+            question: "Apa keuntungan menggunakan bidang miring?",
+            options: ["Memperbesar gaya", "Memperkecil gaya yang diperlukan", "Mempercepat waktu", "Mengurangi jarak tempuh"],
+            correct: 1,
+            explanation: "Bidang miring memperkecil gaya yang diperlukan untuk memindahkan benda ke tempat yang lebih tinggi. Gaya menjadi lebih kecil karena jarak yang ditempuh lebih panjang."
+          },
+          {
+            question: "Jika panjang bidang miring 6 m dan tingginya 2 m, keuntungan mekanisnya adalah...",
+            options: ["3", "4", "8", "12"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = s ÷ h\nKM = 6 m ÷ 2 m\nKM = 3\n\nArtinya gaya yang diperlukan hanya 1/3 dari berat beban."
+          },
+          {
+            question: "Untuk mendorong benda 150 N ke ketinggian 3 m menggunakan bidang miring sepanjang 9 m, berapa gaya yang diperlukan?",
+            options: ["50 N", "150 N", "450 N", "25 N"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = s ÷ h = 9 m ÷ 3 m = 3\nF = W ÷ KM\nF = 150 N ÷ 3\nF = 50 N\n\nGaya yang diperlukan hanya 50 N!"
+          },
+          {
+            question: "Bidang miring A: panjang 10 m tinggi 2 m. Bidang miring B: panjang 8 m tinggi 2 m. Mana yang lebih mudah?",
+            options: ["Bidang A (KM=5)", "Bidang B (KM=4)", "Sama saja", "Tidak bisa ditentukan"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nBidang A: KM = 10÷2 = 5\nBidang B: KM = 8÷2 = 4\n\nBidang A lebih mudah karena KM lebih besar (lebih landai)."
+          },
+          {
+            question: "Jika ingin KM = 4 untuk mencapai ketinggian 3 m, berapa panjang bidang miring yang diperlukan?",
+            options: ["12 m", "7 m", "1 m", "0.75 m"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = s ÷ h\n4 = s ÷ 3 m\ns = 4 × 3 m\ns = 12 m\n\nDiperlukan bidang miring sepanjang 12 meter."
+          }
+        ],
+        sort: [
+          {
+            question: "Urutkan langkah penggunaan bidang miring dari awal hingga akhir:",
+            items: ["Letakkan benda di bawah bidang miring", "Dorong benda ke atas", "Benda sampai di tempat tinggi", "Siapkan bidang miring"],
+            correct: ["Siapkan bidang miring", "Letakkan benda di bawah bidang miring", "Dorong benda ke atas", "Benda sampai di tempat tinggi"]
+          },
+          {
+            question: "Urutkan dari gaya TERKECIL ke TERBESAR yang diperlukan:",
+            items: ["Bidang miring 10m tinggi 1m", "Bidang miring 5m tinggi 1m", "Bidang miring 2m tinggi 1m"],
+            correct: ["Bidang miring 10m tinggi 1m", "Bidang miring 5m tinggi 1m", "Bidang miring 2m tinggi 1m"]
+          }
+        ],
+        truefalse: [
+          { statement: "Tangga adalah contoh bidang miring.", answer: true, explanation: "Benar! Tangga membantu kita naik dengan gaya lebih kecil." },
+          { statement: "Semakin curam bidang miring, semakin mudah mendorong benda.", answer: false, explanation: "Salah! Semakin curam, semakin SULIT mendorong benda." },
+          { statement: "Sekrup adalah bidang miring yang dililitkan.", answer: true, explanation: "Benar! Ulir sekrup adalah bidang miring melingkar." },
+          { statement: "Bidang miring memperbesar jarak tempuh benda.", answer: true, explanation: "Benar! Kita harus menempuh jarak lebih jauh, tapi gaya lebih kecil." },
+          { statement: "Pisau dan kapak bukan contoh bidang miring.", answer: false, explanation: "Salah! Mata pisau dan kapak adalah bentuk bidang miring ganda." }
+        ],
+        calculate: [
+          { 
+            question: "Panjang bidang miring 8 m, tinggi 2 m. Berapa keuntungan mekanisnya?", 
+            answer: 4, 
+            hint: "KM = panjang/tinggi",
+            calculation: "KM = s ÷ h\nKM = 8 m ÷ 2 m\nKM = 4"
+          },
+          { 
+            question: "Untuk mengangkat benda 120 N ke ketinggian 3 m dengan bidang miring 12 m, berapa gaya yang diperlukan?", 
+            answer: 30, 
+            hint: "Hitung KM dulu, lalu F = W ÷ KM",
+            calculation: "KM = s ÷ h = 12 m ÷ 3 m = 4\nF = W ÷ KM\nF = 120 N ÷ 4\nF = 30 N"
+          },
+          { 
+            question: "Bidang miring dengan KM = 6, tingginya 2 m. Berapa panjang bidang miringnya?", 
+            answer: 12, 
+            hint: "s = KM × h",
+            calculation: "KM = s ÷ h\n6 = s ÷ 2 m\ns = 6 × 2 m\ns = 12 m"
+          },
+          { 
+            question: "Mendorong benda 90 N dengan gaya 18 N di bidang miring. Berapa keuntungan mekanisnya?", 
+            answer: 5, 
+            hint: "KM = W ÷ F",
+            calculation: "KM = W ÷ F\nKM = 90 N ÷ 18 N\nKM = 5"
+          }
+        ]
+      },
+      katrol: {
+        quiz: [
+          {
+            question: "Katrol tetap berfungsi untuk...",
+            options: ["Memperkecil gaya", "Mengubah arah gaya", "Memperbesar gaya", "Mempercepat kerja"],
+            correct: 1,
+            explanation: "Katrol tetap hanya mengubah arah gaya, tidak memperkecil gaya. KM katrol tetap = 1, artinya F = W (gaya sama dengan berat beban)."
+          },
+          {
+            question: "Untuk mengangkat beban 80 N dengan katrol bebas, berapa gaya yang diperlukan?",
+            options: ["20 N", "40 N", "80 N", "160 N"],
+            correct: 1,
+            explanation: "📐 Perhitungan:\nKatrol bebas: KM = 2\nF = W ÷ KM\nF = 80 N ÷ 2\nF = 40 N\n\nGaya yang diperlukan setengah dari berat beban!"
+          },
+          {
+            question: "Sistem katrol majemuk dengan 4 tali menahan beban 120 N. Berapa gaya yang diperlukan?",
+            options: ["30 N", "40 N", "60 N", "480 N"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = jumlah tali = 4\nF = W ÷ KM\nF = 120 N ÷ 4\nF = 30 N\n\nSetiap tali menahan 1/4 beban."
+          },
+          {
+            question: "Jika ingin mengangkat beban 300 N dengan gaya hanya 50 N, berapa katrol yang diperlukan dalam sistem majemuk?",
+            options: ["3", "6", "10", "15"],
+            correct: 1,
+            explanation: "📐 Perhitungan:\nKM = W ÷ F\nKM = 300 N ÷ 50 N\nKM = 6\n\nDiperlukan 6 tali, atau kombinasi 3 katrol tetap + 3 katrol bebas."
+          },
+          {
+            question: "Sistem katrol dengan 1 katrol tetap dan 2 katrol bebas memiliki KM...",
+            options: ["3", "4", "5", "6"],
+            correct: 1,
+            explanation: "📐 Perhitungan:\nKatrol tetap: KM = 1\nKatrol bebas: KM = 2 (masing-masing)\nKM total = 1 × 2 × 2 = 4\n\nAtau hitung jumlah tali menahan beban = 4 tali."
+          }
+        ],
+        identify: [
+          { image: "🏗️", name: "Derek konstruksi", type: "Katrol Majemuk", hint: "Mengangkat beban sangat berat" },
+          { image: "🪣", name: "Sumur timba", type: "Katrol Tetap", hint: "Hanya mengubah arah tarikan" },
+          { image: "⛵", name: "Layar kapal", type: "Katrol Majemuk", hint: "Sistem tali kompleks" },
+          { image: "🏋️", name: "Alat gym tarik", type: "Katrol Tetap", hint: "Mengubah arah tarikan ke bawah" }
+        ],
+        truefalse: [
+          { statement: "Katrol tetap memiliki keuntungan mekanis = 1.", answer: true, explanation: "Benar! Katrol tetap hanya mengubah arah gaya." },
+          { statement: "Katrol bebas bergerak bersama beban.", answer: true, explanation: "Benar! Katrol bebas naik turun bersama beban yang diangkat." },
+          { statement: "Semakin banyak katrol, semakin besar gaya yang diperlukan.", answer: false, explanation: "Salah! Semakin banyak katrol, semakin KECIL gaya yang diperlukan." },
+          { statement: "Katrol majemuk adalah gabungan katrol tetap dan bebas.", answer: true, explanation: "Benar! Kombinasi ini memberikan keuntungan mekanis lebih besar." },
+          { statement: "Bendera di tiang menggunakan katrol bebas.", answer: false, explanation: "Salah! Bendera menggunakan katrol tetap." }
+        ],
+        scenario: [
+          { scenario: "Ingin mengangkat ember dari sumur dengan menarik ke bawah", answer: "Katrol Tetap", options: ["Katrol Tetap", "Katrol Bebas", "Katrol Majemuk"] },
+          { scenario: "Mengangkat mesin mobil yang sangat berat di bengkel", answer: "Katrol Majemuk", options: ["Katrol Tetap", "Katrol Bebas", "Katrol Majemuk"] },
+          { scenario: "Mengangkat beban dengan gaya setengah dari berat beban", answer: "Katrol Bebas", options: ["Katrol Tetap", "Katrol Bebas", "Katrol Majemuk"] },
+          { scenario: "Menaikkan bendera ke puncak tiang", answer: "Katrol Tetap", options: ["Katrol Tetap", "Katrol Bebas", "Katrol Majemuk"] }
+        ]
+      },
+      roda: {
+        quiz: [
+          {
+            question: "Pada roda berporos, bagian mana yang terhubung dengan beban?",
+            options: ["Roda", "Poros", "Kedua-duanya", "Tidak ada"],
+            correct: 1,
+            explanation: "Poros (bagian yang lebih kecil) biasanya terhubung dengan beban. Gaya diberikan pada roda (bagian besar) untuk memutar poros dan menggerakkan beban."
+          },
+          {
+            question: "Jika jari-jari roda 30 cm dan poros 6 cm, keuntungan mekanisnya adalah...",
+            options: ["5", "24", "36", "180"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = R ÷ r\nKM = 30 cm ÷ 6 cm\nKM = 5\n\nGaya yang diperlukan hanya 1/5 dari beban."
+          },
+          {
+            question: "Untuk memutar poros berbeban 100 N dengan KM = 4, berapa gaya yang diperlukan pada roda?",
+            options: ["25 N", "96 N", "104 N", "400 N"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = W ÷ F\n4 = 100 N ÷ F\nF = 100 N ÷ 4\nF = 25 N\n\nHanya perlu 25 N untuk memutar beban 100 N!"
+          },
+          {
+            question: "Setir mobil dengan diameter 40 cm menggerakkan poros diameter 4 cm. Jika beban 60 N, berapa gaya yang diperlukan?",
+            options: ["6 N", "15 N", "240 N", "600 N"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nR = 40÷2 = 20 cm\nr = 4÷2 = 2 cm\nKM = 20÷2 = 10\nF = 60 N ÷ 10 = 6 N\n\nSetir besar sangat memudahkan!"
+          },
+          {
+            question: "Jika ingin KM = 8 dengan poros jari-jari 3 cm, berapa jari-jari roda yang diperlukan?",
+            options: ["24 cm", "11 cm", "5 cm", "0.375 cm"],
+            correct: 0,
+            explanation: "📐 Perhitungan:\nKM = R ÷ r\n8 = R ÷ 3 cm\nR = 8 × 3 cm\nR = 24 cm\n\nRoda harus berjari-jari 24 cm."
+          }
+        ],
+        examples: [
+          { item: "🚗 Setir mobil", isRodaBerporos: true },
+          { item: "🚲 Pedal sepeda", isRodaBerporos: true },
+          { item: "✂️ Gunting", isRodaBerporos: false },
+          { item: "🔩 Obeng", isRodaBerporos: true },
+          { item: "🎡 Kincir angin", isRodaBerporos: true },
+          { item: "📐 Penggaris", isRodaBerporos: false },
+          { item: "🚪 Gagang pintu", isRodaBerporos: true },
+          { item: "🪜 Tangga", isRodaBerporos: false }
+        ],
+        truefalse: [
+          { statement: "Semakin besar roda dibanding poros, semakin besar keuntungan mekanisnya.", answer: true, explanation: "Benar! KM = R/r, makin besar R, makin besar KM." },
+          { statement: "Engkol sumur adalah contoh roda berporos.", answer: true, explanation: "Benar! Engkol berputar pada poros untuk menggulung tali." },
+          { statement: "Roda berporos tidak memberikan keuntungan mekanis.", answer: false, explanation: "Salah! Roda berporos mempermudah memutar beban." },
+          { statement: "Pada sepeda, pedal dan gir adalah sistem roda berporos.", answer: true, explanation: "Benar! Pedal memutar gir yang terhubung ke roda." },
+          { statement: "Roda dan poros selalu berukuran sama.", answer: false, explanation: "Salah! Roda selalu lebih besar dari poros untuk memberikan keuntungan mekanis." }
+        ],
+        compare: [
+          { question: "Mana yang memiliki KM lebih besar?", optionA: "Roda 30cm, poros 10cm", optionB: "Roda 20cm, poros 10cm", correct: "A", explanation: "A: KM=3, B: KM=2" },
+          { question: "Mana yang memerlukan gaya lebih kecil?", optionA: "Setir besar", optionB: "Setir kecil", correct: "A", explanation: "Setir besar memiliki jari-jari lebih besar sehingga KM lebih tinggi" },
+          { question: "Mana yang memberikan putaran lebih banyak pada poros?", optionA: "Roda kecil", optionB: "Roda besar", correct: "A", explanation: "Roda kecil perlu diputar lebih banyak untuk hasil yang sama" }
+        ]
+      }
+    };
+
+    // Tab switching
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active', 'bg-orange-500', 'shadow-lg');
+        btn.classList.add('text-white/70');
+      });
+      
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      const activeBtn = document.querySelector(`[data-tab="${tab}"]`);
+      activeBtn.classList.add('active', 'bg-orange-500', 'shadow-lg');
+      activeBtn.classList.remove('text-white/70');
+    }
+
+    // Start game
+    function startGame(topic, gameType) {
+      currentGame = { topic, gameType };
+      currentQuestion = 0;
+      gameScore = 0;
+      
+      const modal = document.getElementById('game-modal');
+      modal.classList.remove('hidden');
+      
+      loadGameContent();
+    }
+
+    // Load game content
+    function loadGameContent() {
+      const { topic, gameType } = currentGame;
+      const questions = questionBanks[topic][gameType];
+      
+      if (!questions) {
+        closeGame();
+        return;
+      }
+
+      const gameContent = document.getElementById('game-content');
+      
+      switch(gameType) {
+        case 'quiz':
+          renderQuizGame(questions);
+          break;
+        case 'match':
+          renderMatchGame(questions);
+          break;
+        case 'truefalse':
+          renderTrueFalseGame(questions);
+          break;
+        case 'fillblank':
+          renderFillBlankGame(questions);
+          break;
+        case 'sort':
+          renderSortGame(questions);
+          break;
+        case 'calculate':
+          renderCalculateGame(questions);
+          break;
+        case 'identify':
+          renderIdentifyGame(questions);
+          break;
+        case 'scenario':
+          renderScenarioGame(questions);
+          break;
+        case 'examples':
+          renderExamplesGame(questions);
+          break;
+        case 'compare':
+          renderCompareGame(questions);
+          break;
+        default:
+          renderQuizGame(questions);
+      }
+    }
+
+    // Render Quiz Game
+    function renderQuizGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-purple-100 text-purple-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-6 mb-6">
+          <p class="text-white text-lg font-medium">${q.question}</p>
+        </div>
+        <div class="space-y-3" id="options-container">
+          ${q.options.map((opt, i) => `
+            <button onclick="checkQuizAnswer(${i}, ${q.correct})" 
+              class="option-btn w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition font-medium">
+              <span class="inline-block w-8 h-8 rounded-full bg-gray-100 text-center leading-8 mr-3">${['A','B','C','D'][i]}</span>
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkQuizAnswer(selected, correct) {
+      const buttons = document.querySelectorAll('#options-container button');
+      const feedback = document.getElementById('feedback-area');
+      const q = questionBanks[currentGame.topic][currentGame.gameType][currentQuestion];
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === correct) {
+          btn.classList.add('bg-green-100', 'border-green-500', 'correct-answer');
+        } else if (i === selected && selected !== correct) {
+          btn.classList.add('bg-red-100', 'border-red-500', 'wrong-answer');
+        }
+      });
+      
+      if (selected === correct) {
+        gameScore += 10;
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Benar! +10 ⭐</p>
+            <p class="text-green-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render True/False Game
+    function renderTrueFalseGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-green-100 text-green-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-green-500 to-teal-500 rounded-2xl p-6 mb-6">
+          <p class="text-white text-lg font-medium">${q.statement}</p>
+        </div>
+        <div class="flex gap-4 justify-center" id="tf-buttons">
+          <button onclick="checkTFAnswer(true, ${q.answer})" 
+            class="option-btn flex-1 max-w-xs p-6 rounded-xl border-2 border-gray-200 hover:border-green-400 hover:bg-green-50 transition">
+            <span class="text-4xl block mb-2">✅</span>
+            <span class="font-bold text-gray-700">BENAR</span>
+          </button>
+          <button onclick="checkTFAnswer(false, ${q.answer})" 
+            class="option-btn flex-1 max-w-xs p-6 rounded-xl border-2 border-gray-200 hover:border-red-400 hover:bg-red-50 transition">
+            <span class="text-4xl block mb-2">❌</span>
+            <span class="font-bold text-gray-700">SALAH</span>
+          </button>
+        </div>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-green-500 hover:bg-green-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkTFAnswer(selected, correct) {
+      const buttons = document.querySelectorAll('#tf-buttons button');
+      const feedback = document.getElementById('feedback-area');
+      const q = questionBanks[currentGame.topic][currentGame.gameType][currentQuestion];
+      
+      buttons.forEach(btn => btn.disabled = true);
+      
+      if (selected === correct) {
+        gameScore += 10;
+        buttons[selected ? 0 : 1].classList.add('bg-green-100', 'border-green-500', 'correct-answer');
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Benar! +10 ⭐</p>
+            <p class="text-green-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      } else {
+        buttons[selected ? 0 : 1].classList.add('bg-red-100', 'border-red-500', 'wrong-answer');
+        buttons[correct ? 0 : 1].classList.add('bg-green-100', 'border-green-500');
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render Match Game
+    function renderMatchGame(pairs) {
+      const shuffledPairs = [...pairs].sort(() => Math.random() - 0.5);
+      const shuffledAnswers = [...new Set(pairs.map(p => p.pair))].sort(() => Math.random() - 0.5);
+      
+      const gameContent = document.getElementById('game-content');
+      let matchState = { selected: null, matches: {}, attempts: 0 };
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-blue-100 text-blue-600 px-4 py-1 rounded-full text-sm font-bold">
+            Cocokkan Pasangan
+          </span>
+        </div>
+        <p class="text-gray-600 text-center mb-4">Klik item di kiri, lalu pilih pasangannya di kanan</p>
+        <div class="flex gap-4">
+          <div class="flex-1 space-y-2" id="items-col">
+            ${shuffledPairs.map((p, i) => `
+              <button data-item="${p.item}" data-pair="${p.pair}" data-idx="${i}"
+                class="match-item w-full p-3 rounded-xl border-2 border-gray-200 hover:border-blue-400 text-left font-medium transition">
+                ${p.item}
+              </button>
+            `).join('')}
+          </div>
+          <div class="flex-1 space-y-2" id="answers-col">
+            ${shuffledAnswers.map((a, i) => `
+              <button data-answer="${a}" data-idx="${i}"
+                class="match-answer w-full p-3 rounded-xl border-2 border-gray-200 hover:border-purple-400 text-left font-medium transition">
+                ${a}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div id="match-feedback" class="mt-4 text-center"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="finish-match-btn" onclick="finishMatchGame()" class="hidden px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-bold text-white">
+            Selesai →
+          </button>
+        </div>
+      `;
+      
+      document.querySelectorAll('.match-item').forEach(btn => {
+        btn.addEventListener('click', function() {
+          if (this.disabled) return;
+          document.querySelectorAll('.match-item').forEach(b => b.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50'));
+          this.classList.add('ring-2', 'ring-blue-500', 'bg-blue-50');
+          matchState.selected = { item: this.dataset.item, pair: this.dataset.pair, element: this };
+        });
+      });
+      
+      document.querySelectorAll('.match-answer').forEach(btn => {
+        btn.addEventListener('click', function() {
+          if (!matchState.selected || this.disabled) return;
+          
+          const isCorrect = matchState.selected.pair === this.dataset.answer;
+          matchState.attempts++;
+          
+          if (isCorrect) {
+            matchState.selected.element.disabled = true;
+            matchState.selected.element.classList.add('bg-green-100', 'border-green-500');
+            matchState.selected.element.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50');
+            this.disabled = true;
+            this.classList.add('bg-green-100', 'border-green-500');
+            matchState.matches[matchState.selected.item] = true;
+            gameScore += 3;
+            
+            document.getElementById('match-feedback').innerHTML = `<span class="text-green-600 font-bold">✓ Cocok!</span>`;
+          } else {
+            document.getElementById('match-feedback').innerHTML = `<span class="text-red-600 font-bold">✗ Tidak cocok, coba lagi!</span>`;
+            matchState.selected.element.classList.remove('ring-2', 'ring-blue-500', 'bg-blue-50');
+          }
+          
+          matchState.selected = null;
+          
+          if (Object.keys(matchState.matches).length === pairs.length) {
+            document.getElementById('finish-match-btn').classList.remove('hidden');
+          }
+        });
+      });
+      
+      window.finishMatchGame = function() {
+        showGameResults();
+      };
+    }
+
+    // Render Fill in the Blank Game
+    function renderFillBlankGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-purple-100 text-purple-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-purple-500 to-indigo-500 rounded-2xl p-6 mb-6">
+          <p class="text-white text-lg font-medium">${q.sentence.replace('___', '<span class="bg-white/30 px-4 py-1 rounded">_____</span>')}</p>
+        </div>
+        <div class="mb-4">
+          <label class="text-gray-600 text-sm mb-2 block">Jawaban kamu:</label>
+          <input type="text" id="fill-answer" placeholder="Ketik jawabanmu di sini..." 
+            class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-purple-400 focus:outline-none text-lg">
+          <p class="text-gray-400 text-sm mt-2">💡 Petunjuk: ${q.hint}</p>
+        </div>
+        <button onclick="checkFillAnswer()" id="check-fill-btn"
+          class="w-full py-3 rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-bold transition">
+          Periksa Jawaban
+        </button>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkFillAnswer() {
+      const input = document.getElementById('fill-answer');
+      const feedback = document.getElementById('feedback-area');
+      const q = questionBanks[currentGame.topic][currentGame.gameType][currentQuestion];
+      const userAnswer = input.value.trim().toLowerCase();
+      const isCorrect = q.answer.some(a => a.toLowerCase() === userAnswer);
+      
+      input.disabled = true;
+      document.getElementById('check-fill-btn').classList.add('hidden');
+      
+      if (isCorrect) {
+        gameScore += 12;
+        input.classList.add('border-green-500', 'bg-green-50');
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Benar! +12 ⭐</p>
+          </div>
+        `;
+      } else {
+        input.classList.add('border-red-500', 'bg-red-50');
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">Jawaban yang benar: ${q.answer[0]}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render Calculate Game
+    function renderCalculateGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-purple-100 text-purple-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 mb-6">
+          <p class="text-white text-lg font-medium">🔢 ${q.question}</p>
+        </div>
+        <div class="mb-4">
+          <label class="text-gray-600 text-sm mb-2 block">Jawaban (angka saja):</label>
+          <input type="number" id="calc-answer" placeholder="Ketik angka..." 
+            class="w-full p-4 rounded-xl border-2 border-gray-200 focus:border-orange-400 focus:outline-none text-lg text-center text-2xl font-bold">
+          <p class="text-gray-400 text-sm mt-2">💡 Petunjuk: ${q.hint}</p>
+        </div>
+        <button onclick="checkCalcAnswer()" id="check-calc-btn"
+          class="w-full py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold transition">
+          Periksa Jawaban
+        </button>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkCalcAnswer() {
+      const input = document.getElementById('calc-answer');
+      const feedback = document.getElementById('feedback-area');
+      const q = questionBanks[currentGame.topic][currentGame.gameType][currentQuestion];
+      const userAnswer = parseFloat(input.value);
+      const isCorrect = Math.abs(userAnswer - q.answer) < 0.1;
+      
+      input.disabled = true;
+      document.getElementById('check-calc-btn').classList.add('hidden');
+      
+      if (isCorrect) {
+        gameScore += 20;
+        input.classList.add('border-green-500', 'bg-green-50');
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Benar! +20 ⭐</p>
+            ${q.calculation ? `<div class="mt-3 bg-white rounded-lg p-3 text-left">
+              <p class="text-gray-700 text-sm font-semibold mb-1">📐 Cara Perhitungan:</p>
+              <pre class="text-gray-600 text-sm whitespace-pre-wrap">${q.calculation}</pre>
+            </div>` : ''}
+          </div>
+        `;
+      } else {
+        input.classList.add('border-red-500', 'bg-red-50');
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">Jawaban yang benar: ${q.answer}</p>
+            ${q.calculation ? `<div class="mt-3 bg-white rounded-lg p-3 text-left">
+              <p class="text-gray-700 text-sm font-semibold mb-1">📐 Cara Perhitungan:</p>
+              <pre class="text-gray-600 text-sm whitespace-pre-wrap">${q.calculation}</pre>
+            </div>` : ''}
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render Sort Game
+    function renderSortGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const shuffled = [...q.items].sort(() => Math.random() - 0.5);
+      
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-blue-100 text-blue-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl p-6 mb-6">
+          <p class="text-white text-lg font-medium">📊 ${q.question}</p>
+        </div>
+        <p class="text-gray-600 text-center mb-3">Klik item untuk mengurutkan dari atas ke bawah:</p>
+        <div id="sort-container" class="space-y-2 mb-4">
+          ${shuffled.map((item, i) => `
+            <button onclick="selectSortItem(this)" data-item="${item}"
+              class="sort-item w-full p-3 rounded-xl border-2 border-gray-200 hover:border-blue-400 text-left font-medium transition flex items-center">
+              <span class="w-8 h-8 rounded-full bg-gray-100 text-center leading-8 mr-3 text-sm">${i + 1}</span>
+              ${item}
+            </button>
+          `).join('')}
+        </div>
+        <div id="sorted-container" class="space-y-2 min-h-[60px] bg-blue-50 rounded-xl p-3 mb-4">
+          <p class="text-blue-400 text-center text-sm" id="sort-placeholder">Hasil urutanmu akan muncul di sini</p>
+        </div>
+        <button onclick="checkSortAnswer()" id="check-sort-btn"
+          class="w-full py-3 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-bold transition">
+          Periksa Urutan
+        </button>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+      
+      window.sortedItems = [];
+    }
+
+    function selectSortItem(btn) {
+      const item = btn.dataset.item;
+      const sortedContainer = document.getElementById('sorted-container');
+      const placeholder = document.getElementById('sort-placeholder');
+      
+      if (placeholder) placeholder.remove();
+      
+      btn.remove();
+      window.sortedItems.push(item);
+      
+      const newBtn = document.createElement('div');
+      newBtn.className = 'p-3 rounded-xl bg-white border-2 border-blue-300 font-medium flex items-center';
+      newBtn.innerHTML = `<span class="w-8 h-8 rounded-full bg-blue-500 text-white text-center leading-8 mr-3 text-sm">${window.sortedItems.length}</span>${item}`;
+      sortedContainer.appendChild(newBtn);
+    }
+
+    function checkSortAnswer() {
+      const feedback = document.getElementById('feedback-area');
+      const q = questionBanks[currentGame.topic][currentGame.gameType][currentQuestion];
+      const isCorrect = JSON.stringify(window.sortedItems) === JSON.stringify(q.correct);
+      
+      document.getElementById('check-sort-btn').classList.add('hidden');
+      document.querySelectorAll('.sort-item').forEach(btn => btn.disabled = true);
+      
+      if (isCorrect) {
+        gameScore += 15;
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Urutan Benar! +15 ⭐</p>
+          </div>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Urutan kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">Urutan yang benar: ${q.correct.join(' → ')}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render Identify Game
+    function renderIdentifyGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const options = ["Katrol Tetap", "Katrol Bebas", "Katrol Majemuk"];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-blue-100 text-blue-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl p-8 mb-6 text-center">
+          <div class="text-6xl mb-4">${q.image}</div>
+          <p class="text-white text-xl font-bold">${q.name}</p>
+          <p class="text-white/70 text-sm mt-2">💡 ${q.hint}</p>
+        </div>
+        <p class="text-gray-600 text-center mb-4">Ini termasuk jenis katrol apa?</p>
+        <div class="space-y-3" id="identify-options">
+          ${options.map(opt => `
+            <button onclick="checkIdentifyAnswer('${opt}', '${q.type}')"
+              class="option-btn w-full p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:bg-blue-50 transition font-medium text-left">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkIdentifyAnswer(selected, correct) {
+      const buttons = document.querySelectorAll('#identify-options button');
+      const feedback = document.getElementById('feedback-area');
+      
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent.trim() === correct) {
+          btn.classList.add('bg-green-100', 'border-green-500');
+        } else if (btn.textContent.trim() === selected && selected !== correct) {
+          btn.classList.add('bg-red-100', 'border-red-500');
+        }
+      });
+      
+      if (selected === correct) {
+        gameScore += 15;
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Benar! +15 ⭐</p>
+          </div>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">Jawaban yang benar: ${correct}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render Scenario Game
+    function renderScenarioGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-purple-100 text-purple-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl p-6 mb-6">
+          <p class="text-4xl text-center mb-4">🎯</p>
+          <p class="text-white text-lg font-medium text-center">${q.scenario}</p>
+        </div>
+        <p class="text-gray-600 text-center mb-4">Katrol mana yang paling tepat?</p>
+        <div class="space-y-3" id="scenario-options">
+          ${q.options.map(opt => `
+            <button onclick="checkScenarioAnswer('${opt}', '${q.answer}')"
+              class="option-btn w-full p-4 rounded-xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition font-medium text-left">
+              ${opt}
+            </button>
+          `).join('')}
+        </div>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkScenarioAnswer(selected, correct) {
+      const buttons = document.querySelectorAll('#scenario-options button');
+      const feedback = document.getElementById('feedback-area');
+      
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent.trim() === correct) {
+          btn.classList.add('bg-green-100', 'border-green-500');
+        } else if (btn.textContent.trim() === selected && selected !== correct) {
+          btn.classList.add('bg-red-100', 'border-red-500');
+        }
+      });
+      
+      if (selected === correct) {
+        gameScore += 12;
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Pilihan Tepat! +12 ⭐</p>
+          </div>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">Pilihan terbaik: ${correct}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Render Examples Game (Roda Berporos)
+    function renderExamplesGame(items) {
+      const shuffled = [...items].sort(() => Math.random() - 0.5);
+      let answered = 0;
+      
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-blue-100 text-blue-600 px-4 py-1 rounded-full text-sm font-bold">
+            Temukan Contoh Roda Berporos
+          </span>
+        </div>
+        <p class="text-gray-600 text-center mb-4">Pilih benda yang merupakan contoh roda berporos!</p>
+        <div class="grid grid-cols-2 gap-3" id="examples-grid">
+          ${shuffled.map((item, i) => `
+            <button onclick="checkExampleAnswer(this, ${item.isRodaBerporos})" data-idx="${i}"
+              class="example-btn p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 transition text-center">
+              <span class="text-3xl block mb-2">${item.item.split(' ')[0]}</span>
+              <span class="text-sm font-medium text-gray-700">${item.item.split(' ').slice(1).join(' ')}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div id="examples-score" class="text-center mt-4 text-lg font-bold text-gray-700">
+          Skor: <span id="ex-score">0</span>/${items.filter(i => i.isRodaBerporos).length}
+        </div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="finish-examples-btn" onclick="showGameResults()" class="hidden px-6 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 font-bold text-white">
+            Selesai →
+          </button>
+        </div>
+      `;
+      
+      window.examplesAnswered = 0;
+      window.totalExamples = items.length;
+    }
+
+    function checkExampleAnswer(btn, isCorrect) {
+      btn.disabled = true;
+      window.examplesAnswered++;
+      
+      if (isCorrect) {
+        btn.classList.add('bg-green-100', 'border-green-500');
+        gameScore += 3;
+        document.getElementById('ex-score').textContent = Math.floor(gameScore / 3);
+      } else {
+        btn.classList.add('bg-red-100', 'border-red-500');
+      }
+      
+      if (window.examplesAnswered >= window.totalExamples) {
+        document.getElementById('finish-examples-btn').classList.remove('hidden');
+      }
+    }
+
+    // Render Compare Game
+    function renderCompareGame(questions) {
+      if (currentQuestion >= questions.length) {
+        showGameResults();
+        return;
+      }
+      
+      const q = questions[currentQuestion];
+      const gameContent = document.getElementById('game-content');
+      
+      gameContent.innerHTML = `
+        <div class="text-center mb-4">
+          <span class="bg-purple-100 text-purple-600 px-4 py-1 rounded-full text-sm font-bold">
+            Soal ${currentQuestion + 1}/${questions.length}
+          </span>
+        </div>
+        <div class="bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl p-6 mb-6">
+          <p class="text-white text-lg font-medium text-center">⚖️ ${q.question}</p>
+        </div>
+        <div class="flex gap-4" id="compare-options">
+          <button onclick="checkCompareAnswer('A', '${q.correct}')"
+            class="flex-1 p-6 rounded-xl border-2 border-gray-200 hover:border-indigo-400 hover:bg-indigo-50 transition text-center">
+            <span class="text-3xl block mb-2">🅰️</span>
+            <span class="font-medium text-gray-700">${q.optionA}</span>
+          </button>
+          <button onclick="checkCompareAnswer('B', '${q.correct}')"
+            class="flex-1 p-6 rounded-xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50 transition text-center">
+            <span class="text-3xl block mb-2">🅱️</span>
+            <span class="font-medium text-gray-700">${q.optionB}</span>
+          </button>
+        </div>
+        <div id="feedback-area" class="mt-4 hidden"></div>
+        <div class="flex justify-between mt-6">
+          <button onclick="closeGame()" class="px-6 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+            ✕ Keluar
+          </button>
+          <button id="next-btn" onclick="nextQuestion()" class="hidden px-6 py-2 rounded-xl bg-purple-500 hover:bg-purple-600 font-bold text-white">
+            Lanjut →
+          </button>
+        </div>
+      `;
+    }
+
+    function checkCompareAnswer(selected, correct) {
+      const buttons = document.querySelectorAll('#compare-options button');
+      const feedback = document.getElementById('feedback-area');
+      const q = questionBanks[currentGame.topic][currentGame.gameType][currentQuestion];
+      
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if ((i === 0 && correct === 'A') || (i === 1 && correct === 'B')) {
+          btn.classList.add('bg-green-100', 'border-green-500');
+        } else if ((i === 0 && selected === 'A' && correct !== 'A') || (i === 1 && selected === 'B' && correct !== 'B')) {
+          btn.classList.add('bg-red-100', 'border-red-500');
+        }
+      });
+      
+      if (selected === correct) {
+        gameScore += 12;
+        feedback.innerHTML = `
+          <div class="bg-green-100 border-2 border-green-400 rounded-xl p-4">
+            <p class="text-green-700 font-bold">🎉 Benar! +12 ⭐</p>
+            <p class="text-green-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      } else {
+        feedback.innerHTML = `
+          <div class="bg-red-100 border-2 border-red-400 rounded-xl p-4">
+            <p class="text-red-700 font-bold">😅 Kurang tepat!</p>
+            <p class="text-red-600 text-sm mt-1">${q.explanation}</p>
+          </div>
+        `;
+      }
+      
+      feedback.classList.remove('hidden');
+      document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    // Next question
+    function nextQuestion() {
+      currentQuestion++;
+      loadGameContent();
+    }
+
+    // Show game results
+    function showGameResults() {
+      totalScore += gameScore;
+      
+      let stars = 0;
+      if (gameScore >= 40) stars = 3;
+      else if (gameScore >= 25) stars = 2;
+      else if (gameScore >= 10) stars = 1;
+      
+      if (stars === 3) totalBadges++;
+      
+      updateScoreDisplay();
+      
+      const gameContent = document.getElementById('game-content');
+      gameContent.innerHTML = `
+        <div class="text-center py-8">
+          <div class="text-6xl mb-4">
+            ${stars >= 1 ? '⭐' : '☆'}${stars >= 2 ? '⭐' : '☆'}${stars >= 3 ? '⭐' : '☆'}
+          </div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">
+            ${stars === 3 ? '🏆 Luar Biasa!' : stars === 2 ? '👏 Hebat!' : stars === 1 ? '👍 Bagus!' : '💪 Tetap Semangat!'}
+          </h2>
+          <p class="text-gray-600 mb-4">Kamu mendapatkan ${gameScore} poin!</p>
+          
+          <div class="bg-gradient-to-r from-yellow-100 to-orange-100 rounded-2xl p-6 mb-6">
+            <p class="text-gray-700 font-medium">Total Skor</p>
+            <p class="text-4xl font-bold text-orange-500">${totalScore} ⭐</p>
+          </div>
+          
+          ${stars === 3 ? `
+            <div class="bg-purple-100 rounded-xl p-4 mb-6">
+              <p class="text-purple-700 font-bold">🏆 Kamu mendapat Badge baru!</p>
+              <p class="text-purple-600 text-sm">Total Badge: ${totalBadges}</p>
+            </div>
+          ` : ''}
+          
+          <div class="flex gap-3 justify-center">
+            <button onclick="closeGame()" class="px-6 py-3 rounded-xl bg-gray-200 hover:bg-gray-300 font-bold text-gray-700">
+              Kembali
+            </button>
+            <button onclick="restartGame()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 font-bold text-white">
+              Main Lagi 🔄
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Restart game
+    function restartGame() {
+      currentQuestion = 0;
+      gameScore = 0;
+      loadGameContent();
+    }
+
+    // Close game
+    function closeGame() {
+      document.getElementById('game-modal').classList.add('hidden');
+      currentGame = null;
+    }
+
+    // Update score display
+    function updateScoreDisplay() {
+      document.getElementById('total-score').textContent = totalScore;
+      document.getElementById('total-badges').textContent = totalBadges;
+    }
+
+    // Config change handler
+    async function onConfigChange(cfg) {
+      const title = document.getElementById('main-title');
+      const welcome = document.getElementById('welcome-text');
+      
+      if (title) title.textContent = cfg.main_title || defaultConfig.main_title;
+      if (welcome) welcome.textContent = cfg.welcome_text || defaultConfig.welcome_text;
+    }
+
+    // Map to capabilities
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      };
+    }
+
+    // Map to edit panel values
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['main_title', cfg.main_title || defaultConfig.main_title],
+        ['welcome_text', cfg.welcome_text || defaultConfig.welcome_text]
+      ]);
+    }
+
+    // Initialize SDK
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    // Close modal on outside click
+    document.getElementById('game-modal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeGame();
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bda555d40b05665',t:'MTc2ODM2NDM0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
